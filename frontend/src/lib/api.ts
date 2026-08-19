@@ -1,4 +1,6 @@
-const API_URL = 'http://localhost:5000';
+const API_URL =
+  process.env.NEXT_PUBLIC_API_URL ||
+  'https://task-management-backend-yp3c.onrender.com';
 
 export async function createGuest() {
   const response = await fetch(`${API_URL}/auth/guest`, {
@@ -27,10 +29,10 @@ export async function getTasks(userId: string) {
   return response.json();
 }
 
-export async function createTask(data: {
+export async function createTask(task: {
   title: string;
   description?: string;
-  priority: string;
+  priority?: string;
   userId: string;
 }) {
   const response = await fetch(`${API_URL}/tasks`, {
@@ -38,12 +40,11 @@ export async function createTask(data: {
     headers: {
       'Content-Type': 'application/json',
     },
-    body: JSON.stringify(data),
+    body: JSON.stringify(task),
   });
 
   if (!response.ok) {
-    const error = await response.text();
-    throw new Error(error || 'Failed to create task');
+    throw new Error('Failed to create task');
   }
 
   return response.json();
@@ -56,6 +57,7 @@ export async function updateTask(
     description?: string;
     status?: string;
     priority?: string;
+    dueDate?: string | null;
   },
 ) {
   const response = await fetch(`${API_URL}/tasks/${id}`, {
@@ -67,8 +69,7 @@ export async function updateTask(
   });
 
   if (!response.ok) {
-    const error = await response.text();
-    throw new Error(error || 'Failed to update task');
+    throw new Error('Failed to update task');
   }
 
   return response.json();
@@ -80,8 +81,7 @@ export async function deleteTask(id: string) {
   });
 
   if (!response.ok) {
-    const error = await response.text();
-    throw new Error(error || 'Failed to delete task');
+    throw new Error('Failed to delete task');
   }
 
   return response.json();
